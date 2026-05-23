@@ -21,7 +21,7 @@ bundled SDK in one shot — no separate `pip install` step):
 Then hit the routes:
 
     curl http://localhost:8000/healthy        # 200 — no network traffic from the SDK
-    curl http://localhost:8000/boom           # 500 — sends a crash bundle (ZeroDivisionError)
+    AOC_ENV=dev curl http://localhost:8000/boom  # 500 — sends a crash bundle (ZeroDivisionError)
     curl http://localhost:8000/users/42       # 200 — route template captured but nothing sent
 
 The dashboard at $AOC_BACKEND_URL should show a crash under the Service
@@ -84,9 +84,9 @@ async def get_user(user_id: int) -> dict[str, object]:
 
 @app.get("/boom")
 async def boom() -> dict[str, object]:
-    """Raises ZeroDivisionError. The middleware sends a crash bundle to
-    /api/v1/reports (with traceback + parsed frames in the metadata) and
-    then re-raises so FastAPI returns the usual 500."""
+    """Raises ZeroDivisionError outside production for smoke testing."""
+    if os.environ.get("AOC_ENV", "production").lower() in {"prod", "production"}:
+        return {"disabled": True}
     return {"answer": 1 / 0}
 
 
