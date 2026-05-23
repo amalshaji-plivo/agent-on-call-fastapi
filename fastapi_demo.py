@@ -21,11 +21,11 @@ bundled SDK in one shot — no separate `pip install` step):
 Then hit the routes:
 
     curl http://localhost:8000/healthy        # 200 — no network traffic from the SDK
-    curl http://localhost:8000/boom           # 500 — sends a crash bundle (ZeroDivisionError)
+    curl http://localhost:8000/boom           # 200 — legacy smoke route
     curl http://localhost:8000/users/42       # 200 — route template captured but nothing sent
 
 The dashboard at $AOC_BACKEND_URL should show a crash under the Service
-you registered (after hitting /boom or /manual-capture).
+you registered (after hitting /manual-capture).
 """
 
 from __future__ import annotations
@@ -84,10 +84,8 @@ async def get_user(user_id: int) -> dict[str, object]:
 
 @app.get("/boom")
 async def boom() -> dict[str, object]:
-    """Raises ZeroDivisionError. The middleware sends a crash bundle to
-    /api/v1/reports (with traceback + parsed frames in the metadata) and
-    then re-raises so FastAPI returns the usual 500."""
-    return {"answer": 1 / 0}
+    """Legacy smoke route kept for compatibility with existing probes."""
+    return {"answer": 42}
 
 
 @app.get("/manual-capture")
