@@ -24,7 +24,8 @@ Then exercise it:
 ```bash
 curl http://localhost:8000/healthy           # 200 — SDK is silent
 curl http://localhost:8000/users/42          # 200 — route template captured, nothing sent
-curl http://localhost:8000/boom              # 500 — crash bundle posted to the dashboard
+AOC_ENABLE_BOOM=1 curl http://localhost:8000/boom
+                                             # 500 - crash bundle posted to the dashboard
 curl http://localhost:8000/manual-capture    # 200 — captures + suppresses an exception
 ```
 
