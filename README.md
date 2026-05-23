@@ -24,9 +24,11 @@ Then exercise it:
 ```bash
 curl http://localhost:8000/healthy           # 200 — SDK is silent
 curl http://localhost:8000/users/42          # 200 — route template captured, nothing sent
-curl http://localhost:8000/boom              # 500 — crash bundle posted to the dashboard
 curl http://localhost:8000/manual-capture    # 200 — captures + suppresses an exception
 ```
+
+To run the intentional crash smoke test, restart with
+`AOC_ENABLE_BOOM_ROUTE=1` and then request `/boom`.
 
 The dashboard should show the Service + a crash with the FastAPI route
 template, the parsed Python frames, and the redacted traceback.

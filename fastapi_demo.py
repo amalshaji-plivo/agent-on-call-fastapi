@@ -21,8 +21,9 @@ bundled SDK in one shot — no separate `pip install` step):
 Then hit the routes:
 
     curl http://localhost:8000/healthy        # 200 — no network traffic from the SDK
-    curl http://localhost:8000/boom           # 500 — sends a crash bundle (ZeroDivisionError)
     curl http://localhost:8000/users/42       # 200 — route template captured but nothing sent
+    AOC_ENABLE_BOOM_ROUTE=1 uv run fastapi_demo.py
+    curl http://localhost:8000/boom           # 500 — opt-in crash smoke test
 
 The dashboard at $AOC_BACKEND_URL should show a crash under the Service
 you registered (after hitting /boom or /manual-capture).
@@ -82,12 +83,12 @@ async def get_user(user_id: int) -> dict[str, object]:
     return {"id": user_id, "name": f"user-{user_id}"}
 
 
-@app.get("/boom")
-async def boom() -> dict[str, object]:
-    """Raises ZeroDivisionError. The middleware sends a crash bundle to
-    /api/v1/reports (with traceback + parsed frames in the metadata) and
-    then re-raises so FastAPI returns the usual 500."""
-    return {"answer": 1 / 0}
+if os.environ.get("AOC_ENABLE_BOOM_ROUTE") == "1":
+
+    @app.get("/boom")
+    async def boom() -> dict[str, object]:
+        """Raises ZeroDivisionError for an explicitly enabled smoke test."""
+        return {"answer": 1 / 0}
 
 
 @app.get("/manual-capture")
